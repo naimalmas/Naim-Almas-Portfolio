@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anime Style Boy & Girl — Cute Expression</title>
+  <style>
+    html,body{height:100%;margin:0;background:#FD7400;display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,Arial}
+    #sketch-holder{width:820px;height:640px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,0.25);overflow:hidden;background:#FD7400;}
+  </style>
+</head>
+<body>
+  <div id="sketch-holder"></div>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.6.0/lib/p5.min.js"></script>
+  <script>
+    // Simplified boy & girl cute anime-style faces with blush + blinking
+    let blinkTimerBoy = 0, blinkTimerGirl = 0;
+    let blinkInterval = 3000;
+    let blinkingBoy = false, blinkingGirl = false;
+    let blinkProgressBoy = 1, blinkProgressGirl = 1;
+
+    function setup(){
+      const canvas = createCanvas(820,640);
+      canvas.parent('sketch-holder');
+      angleMode(DEGREES);
+      frameRate(60);
+      blinkTimerBoy = millis() + random(1000, blinkInterval);
+      blinkTimerGirl = millis() + random(1200, blinkInterval);
+    }
+
+    function draw(){
+      background('#FD7400');
+
+      maybeStartBlink();
+      updateBlink();
+
+      // boy on left
+      push();
+      translate(width/2 - 180, height/2);
+      drawFace("boy", blinkProgressBoy);
+      pop();
+
+      // girl on right
+      push();
+      translate(width/2 + 180, height/2);
+      drawFace("girl", blinkProgressGirl);
+      pop();
+    }
+
+    function drawFace(type, openLevel){
+      noStroke();
+      fill(255,230,225);
+      ellipse(0,0,200,240); // face oval
+
+      // hair
+      if(type==="boy") fill(40,30,50);
+      else fill(50,20,60);
+      ellipse(0,-20,220,200);
+
+      // blush
+      fill(255,120,150,140);
+      ellipse(-50,30,40,20);
+      ellipse(50,30,40,20);
+
+      // eyes
+      drawEye(-40,0,openLevel);
+      drawEye(40,0,openLevel);
+
+      // mouth
+      stroke(140,60,70);
+      strokeWeight(3);
+      noFill();
+      arc(0,50,40,20,200,340);
+    }
+
+    function drawEye(x,y,openLevel){
+      push();
+      translate(x,y);
+      const w = 40;
+      const h = 24 * openLevel;
+
+      // eye white
+      fill(255);
+      ellipse(0,0,w,h);
+
+      // iris
+      fill(50,80,160);
+      ellipse(0,0,12*openLevel,12*openLevel);
+
+      // pupil
+      fill(10);
+      ellipse(0,0,6*openLevel,6*openLevel);
+
+      // shine
+      fill(255);
+      ellipse(-3,-2,4*openLevel,4*openLevel);
+      pop();
+    }
+
+    function maybeStartBlink(){
+      if(!blinkingBoy && millis() > blinkTimerBoy){
+        blinkingBoy = true;
+        blinkProgressBoy = 1;
+        blinkTimerBoy = millis() + random(2000, blinkInterval);
+      }
+      if(!blinkingGirl && millis() > blinkTimerGirl){
+        blinkingGirl = true;
+        blinkProgressGirl = 1;
+        blinkTimerGirl = millis() + random(2000, blinkInterval);
+      }
+    }
+
+    function updateBlink(){
+      if(blinkingBoy){
+        blinkProgressBoy -= deltaTime/200;
+        if(blinkProgressBoy<=0){
+          blinkProgressBoy=0;
+          blinkingBoy=false;
+        }
+      } else if(blinkProgressBoy<1){
+        blinkProgressBoy+=deltaTime/200;
+        if(blinkProgressBoy>1) blinkProgressBoy=1;
+      }
+
+      if(blinkingGirl){
+        blinkProgressGirl -= deltaTime/200;
+        if(blinkProgressGirl<=0){
+          blinkProgressGirl=0;
+          blinkingGirl=false;
+        }
+      } else if(blinkProgressGirl<1){
+        blinkProgressGirl+=deltaTime/200;
+        if(blinkProgressGirl>1) blinkProgressGirl=1;
+      }
+    }
+  </script>
+</body>
+</html>
